@@ -1,0 +1,43 @@
+MoM Sales Difference = 
+VAR CurrentMonthSales =
+    SUM ( Sales_Fact[SalesAmount] )
+
+VAR PreviousMonthSales =
+    CALCULATE (
+        SUM ( Sales_Fact[SalesAmount] ),
+        PREVIOUSMONTH ( Date_Dim[Date] )
+    )
+
+RETURN
+    CurrentMonthSales - PreviousMonthSales 
+
+
+SalesAmount YoY% = 
+IF(
+	ISFILTERED('Date_Dim'[Date]),
+	ERROR("Time intelligence quick measures can only be grouped or filtered by the Power BI-provided date hierarchy or primary date column."),
+	VAR __PREV_YEAR =
+		CALCULATE(
+			SUM('Sales_Fact'[SalesAmount]),
+			DATEADD('Date_Dim'[Date].[Date], -1, YEAR)
+		)
+	RETURN
+		DIVIDE(SUM('Sales_Fact'[SalesAmount]) - __PREV_YEAR, __PREV_YEAR)
+)
+
+
+
+
+average sales per transactions = AVERAGEX(VALUES(Sales_Fact[SalesID]),'Measure'[total sale])
+
+high value sale = CALCULATE([total sale], FILTER(Sales_Fact,Sales_Fact[SalesAmount]> 4000))
+
+return rate = DIVIDE(SUM(Returns_Fact[Quantity]),SUM(Sales_Fact[Quantity]), 0)
+
+total cost = sum (Sales_Fact[Cost])
+
+total profit = sum (Sales_Fact[profit])
+
+total sale = sum (Sales_Fact[SalesAmount])
+
+total sales all region col = CALCULATE([total sale],ALL(Region_Dim))
